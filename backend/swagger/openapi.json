@@ -1,0 +1,420 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Blockchain CTI Platform API",
+    "description": "REST API for the Blockchain-Based Cyber Threat Intelligence Sharing Platform. Enables organizations to submit, retrieve, update, and delete threat indicators with blockchain-backed verification status.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "CTI Platform Team"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": "Local development server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Threats",
+      "description": "Cyber threat intelligence indicator operations"
+    },
+    {
+      "name": "System",
+      "description": "Health and monitoring endpoints"
+    }
+  ],
+  "paths": {
+    "/api/threats": {
+      "get": {
+        "tags": ["Threats"],
+        "summary": "Get all threats",
+        "description": "Returns all threat intelligence records stored on the platform.",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Threats"],
+        "summary": "Create a threat",
+        "description": "Submit a new cyber threat indicator for sharing and blockchain verification.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatCreate"
+              },
+              "example": {
+                "organization": "OrgA",
+                "threat_type": "Malicious IP",
+                "threat_value": "185.100.50.20",
+                "severity": "High",
+                "description": "Known botnet C2 server"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Threat created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatCreateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/threats/{threat_id}": {
+      "get": {
+        "tags": ["Threats"],
+        "summary": "Get threat by ID",
+        "parameters": [
+          {
+            "name": "threat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TH001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Threat retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Threat not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Threats"],
+        "summary": "Update a threat",
+        "description": "Update severity, description, or verification_status. Other fields are immutable.",
+        "parameters": [
+          {
+            "name": "threat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TH001"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Threat updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Threat not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Threats"],
+        "summary": "Delete a threat",
+        "parameters": [
+          {
+            "name": "threat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "TH001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Threat deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Threat not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Threat": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "TH001"
+          },
+          "organization": {
+            "type": "string",
+            "example": "OrgA"
+          },
+          "threat_type": {
+            "type": "string",
+            "example": "Malicious IP"
+          },
+          "threat_value": {
+            "type": "string",
+            "example": "185.100.50.20"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["Low", "Medium", "High", "Critical"],
+            "example": "High"
+          },
+          "description": {
+            "type": "string",
+            "example": "Known botnet C2 server"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-06-17T12:00:00Z"
+          },
+          "verification_status": {
+            "type": "string",
+            "example": "Pending"
+          }
+        }
+      },
+      "ThreatCreate": {
+        "type": "object",
+        "required": ["organization", "threat_type", "threat_value", "severity"],
+        "properties": {
+          "organization": {
+            "type": "string",
+            "example": "OrgA"
+          },
+          "threat_type": {
+            "type": "string",
+            "example": "Malicious IP"
+          },
+          "threat_value": {
+            "type": "string",
+            "example": "185.100.50.20"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["Low", "Medium", "High", "Critical"],
+            "example": "High"
+          },
+          "description": {
+            "type": "string",
+            "example": "Known botnet C2 server"
+          }
+        }
+      },
+      "ThreatUpdate": {
+        "type": "object",
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["Low", "Medium", "High", "Critical"]
+          },
+          "description": {
+            "type": "string"
+          },
+          "verification_status": {
+            "type": "string",
+            "example": "Verified"
+          }
+        }
+      },
+      "ThreatCreateResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Threat created successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Threat"
+          }
+        }
+      },
+      "ThreatListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Threat"
+            }
+          },
+          "count": {
+            "type": "integer"
+          }
+        }
+      },
+      "ThreatDetailResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/Threat"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Threat not found"
+          }
+        }
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
